@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Редактировать профиль{% endblock %}
+
+{% block content %}
+<div class="auth-container" style="max-width: 720px;">
+  <div class="auth-card glass">
+    <h1 class="auth-title">✏️ Редактировать профиль</h1>
+    <p class="auth-sub">Заполни все поля — это увеличит твой Portfolio Strength!</p>
+
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        {{ form.headline.label }}
+        {{ form.headline(class="form-control", placeholder="Python Backend Developer | Django & AI") }}
+        {% for err in form.headline.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.bio.label }}
+        {{ form.bio(class="form-control form-textarea", rows=4, placeholder="Расскажи о себе: проекты, цели, достижения...") }}
+        {% for err in form.bio.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.tech_stack.label }}
+        {{ form.tech_stack(class="form-control", placeholder="Python, Django, React, Figma, Docker") }}
+        <span class="form-hint">Через запятую. Используется для матчмейкинга партнёров.</span>
+        {% for err in form.tech_stack.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.video_url.label }}
+        {{ form.video_url(class="form-control", placeholder="https://youtube.com/watch?v=...") }}
+        {% for err in form.video_url.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          {{ form.github_link.label }}
+          {{ form.github_link(class="form-control", placeholder="https://github.com/username") }}
+        </div>
+        <div class="form-group">
+          {{ form.linkedin_link.label }}
+          {{ form.linkedin_link(class="form-control", placeholder="https://linkedin.com/in/username") }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        {{ form.telegram_link.label }}
+        {{ form.telegram_link(class="form-control", placeholder="@username") }}
+      </div>
+
+      {{ form.submit(class="btn-neon btn-full") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

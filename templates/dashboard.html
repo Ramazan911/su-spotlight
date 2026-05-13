@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Кабинет{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+  <div class="dash-header">
+    <h1>Привет, <span class="neon-text">{{ current_user.username }}</span> 👋</h1>
+    <span class="dash-group">{{ current_user.group_name }}</span>
+  </div>
+
+  <!-- ═══ КАРТОЧКИ АНАЛИТИКИ ════════════════════════════════════════════ -->
+  <div class="dash-stats">
+
+    <!-- Просмотры профиля (YouTube-style) -->
+    <div class="stat-card glass">
+      <div class="stat-icon">👁</div>
+      <div class="stat-body">
+        <div class="stat-value">{{ views }}</div>
+        <div class="stat-label">Просмотров профиля</div>
+      </div>
+      <div class="stat-bar">
+        <div class="stat-bar-fill" style="width: {{ [views // 5, 100]|min }}%"></div>
+      </div>
+    </div>
+
+    <!-- Сила портфолио -->
+    <div class="stat-card glass">
+      <div class="stat-icon">💪</div>
+      <div class="stat-body">
+        <div class="stat-value">{{ strength }}%</div>
+        <div class="stat-label">Сила портфолио</div>
+      </div>
+      <div class="stat-bar">
+        <div class="stat-bar-fill {% if strength < 40 %}bar-low{% elif strength < 80 %}bar-mid{% else %}bar-high{% endif %}"
+             style="width: {{ strength }}%"></div>
+      </div>
+      <p class="stat-hint">
+        {% if strength < 40 %}Заполни профиль — работодатели смотрят!
+        {% elif strength < 80 %}Хороший старт. Добавь видео или LinkedIn.
+        {% else %}Отличный профиль! Ты в топе 🔥
+        {% endif %}
+      </p>
+    </div>
+
+    <!-- Группа -->
+    <div class="stat-card glass">
+      <div class="stat-icon">🎓</div>
+      <div class="stat-body">
+        <div class="stat-value" style="font-size:1.4rem">{{ current_user.group_name }}</div>
+        <div class="stat-label">Твоя группа</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ БЫСТРЫЕ ДЕЙСТВИЯ ══════════════════════════════════════════════ -->
+  <div class="dash-actions">
+    <a href="{{ url_for('edit_profile') }}" class="action-card glass">
+      <span class="action-icon">✏️</span>
+      <span>Редактировать профиль</span>
+    </a>
+    <a href="{{ url_for('profile', username=current_user.username) }}" class="action-card glass">
+      <span class="action-icon">🔗</span>
+      <span>Мой публичный профиль</span>
+    </a>
+    <a href="{{ url_for('export_resume', username=current_user.username) }}" target="_blank" class="action-card glass">
+      <span class="action-icon">📄</span>
+      <span>Экспорт резюме</span>
+    </a>
+  </div>
+
+  <!-- ═══ МОЙ СТЕК ═══════════════════════════════════════════════════════ -->
+  {% if tech_stack %}
+  <div class="dash-section">
+    <h2>⚙ Мой стек технологий</h2>
+    <div class="tag-list tag-list-lg">
+      {% for tag in tech_stack %}
+        <span class="tag tag-glow">{{ tag }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="dash-section">
+    <div class="empty-state">
+      <p>Стек технологий не заполнен. <a href="{{ url_for('edit_profile') }}">Добавить →</a></p>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ═══ РЕКОМЕНДОВАННЫЕ ПАРТНЁРЫ ══════════════════════════════════════ -->
+  {% if partners %}
+  <div class="dash-section">
+    <h2>🤝 Рекомендованные партнёры для тебя</h2>
+    <p class="dash-hint">На основе твоего стека мы нашли дополняющих специалистов:</p>
+    <div class="student-grid">
+      {% for p in partners %}
+      <a href="{{ url_for('profile', username=p.username) }}" class="student-card">
+        <div class="student-avatar">{{ p.username[0].upper() }}</div>
+        <div class="student-info">
+          <h3>{{ p.username }}</h3>
+          <span class="student-group">{{ p.group_name }}</span>
+          {% if p.profile %}
+            <div class="tag-list">
+              {% for t in p.profile.get_tech_stack()[:3] %}
+                <span class="tag tag-sm">{{ t }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

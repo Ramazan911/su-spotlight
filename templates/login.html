@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card glass">
+    <div class="auth-logo">◈</div>
+    <h1 class="auth-title">Вход</h1>
+    <p class="auth-sub">Войди в свой аккаунт SU Spotlight</p>
+
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        {{ form.email.label }}
+        {{ form.email(class="form-control", placeholder="you@su.edu.kg") }}
+        {% for err in form.email.errors %}
+          <span class="form-error">{{ err }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.password.label }}
+        {{ form.password(class="form-control", placeholder="ваш пароль") }}
+        {% for err in form.password.errors %}
+          <span class="form-error">{{ err }}</span>
+        {% endfor %}
+      </div>
+
+      {{ form.submit(class="btn-neon btn-full") }}
+    </form>
+
+    <p class="auth-footer">
+      Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a>
+    </p>
+
+    <div class="demo-hint glass">
+      <strong>Демо-логин:</strong><br>
+      ramazan@su.edu.kg / demo1234
+    </div>
+  </div>
+</div>
+{% endblock %}

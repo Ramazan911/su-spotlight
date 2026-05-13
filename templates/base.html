@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}SU Spotlight{% endblock %} | Salymbekov University</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- ═══ НАВИГАЦИЯ ══════════════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <a href="{{ url_for('index') }}" class="navbar-brand">
+    <span class="brand-icon">◈</span> SU <span class="brand-accent">Spotlight</span>
+  </a>
+  <div class="navbar-links">
+    <a href="{{ url_for('index') }}">Студенты</a>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('dashboard') }}">Кабинет</a>
+      <a href="{{ url_for('profile', username=current_user.username) }}">Мой профиль</a>
+      <a href="{{ url_for('auth.logout') }}" class="btn-outline-sm">Выйти</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Войти</a>
+      <a href="{{ url_for('auth.register') }}" class="btn-neon-sm">Регистрация</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ═══ FLASH-СООБЩЕНИЯ ════════════════════════════════════════════════════ -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ═══ КОНТЕНТ СТРАНИЦЫ ═══════════════════════════════════════════════════ -->
+<main class="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ═══ ВИДЖЕТ КОНВЕРТЕРА ВАЛЮТ ════════════════════════════════════════════ -->
+<div class="currency-widget" id="currencyWidget">
+  <div class="currency-header" onclick="toggleCurrency()">
+    <span>💱 Валюты</span>
+    <span id="currencyToggle">▲</span>
+  </div>
+  <div class="currency-body" id="currencyBody">
+    <div class="currency-row">
+      <input type="number" id="currencyAmount" value="1000" min="0" step="any"/>
+      <select id="currencyFrom">
+        <option value="KGS">KGS (сом)</option>
+        <option value="USD">USD ($)</option>
+        <option value="RUB">RUB (₽)</option>
+      </select>
+    </div>
+    <div class="currency-result" id="currencyResult">— выберите валюту —</div>
+    <button class="btn-convert" onclick="convertCurrency()">Конвертировать</button>
+  </div>
+</div>
+
+<!-- ═══ ПЛАВАЮЩИЙ AI-АССИСТЕНТ ════════════════════════════════════════════ -->
+<div class="ai-bubble" id="aiBubble" onclick="toggleChat()">
+  <span class="ai-bubble-icon">✦</span>
+</div>
+<div class="ai-chat" id="aiChat">
+  <div class="ai-chat-header">
+    <span>✦ AI-Помощник</span>
+    <button onclick="toggleChat()" class="ai-close">✕</button>
+  </div>
+  <div class="ai-chat-messages" id="aiMessages">
+    <div class="ai-msg ai-msg-bot">
+      Привет! Я AI-помощник SU Spotlight 🚀<br>
+      Спроси совет по резюме, стеку или как найти партнёра!
+    </div>
+  </div>
+  <div class="ai-chat-input">
+    <input type="text" id="aiInput" placeholder="Напишите вопрос..." onkeydown="if(event.key==='Enter') sendAI()"/>
+    <button onclick="sendAI()">→</button>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════════════ -->
+<footer class="footer">
+  <p>© 2025 <strong>SU Spotlight</strong> — Salymbekov University · Anti-College</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

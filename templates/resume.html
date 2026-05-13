@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Резюме — {{ user.username }}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Georgia', serif; font-size: 13px; color: #111; background: #fff; padding: 32px; max-width: 800px; margin: auto; }
+    .resume-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px; }
+    .resume-name { font-size: 28px; font-weight: bold; color: #0f172a; }
+    .resume-group { font-size: 13px; color: #555; margin-top: 4px; }
+    .resume-headline { font-size: 15px; color: #334155; margin-top: 6px; font-style: italic; }
+    .contact-block { text-align: right; font-size: 12px; color: #444; line-height: 1.8; }
+    .contact-block a { color: #0e7490; text-decoration: none; }
+    .section { margin-bottom: 18px; }
+    .section-title { font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 1.5px; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 10px; }
+    .bio-text { line-height: 1.7; color: #334155; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { background: #e2e8f0; color: #0f172a; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-family: monospace; }
+    .footer-note { margin-top: 32px; font-size: 11px; color: #94a3b8; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+    @media print { body { padding: 0; } .footer-note { display: none; } }
+  </style>
+</head>
+<body>
+
+  <div class="resume-header">
+    <div>
+      <div class="resume-name">{{ user.username }}</div>
+      <div class="resume-group">Группа: {{ user.group_name }} · Salymbekov University</div>
+      {% if user.profile and user.profile.headline %}
+        <div class="resume-headline">{{ user.profile.headline }}</div>
+      {% endif %}
+    </div>
+    <div class="contact-block">
+      <div>{{ user.email }}</div>
+      {% if user.profile %}
+        {% if user.profile.github_link %}
+          <div><a href="{{ user.profile.github_link }}">{{ user.profile.github_link }}</a></div>
+        {% endif %}
+        {% if user.profile.linkedin_link %}
+          <div><a href="{{ user.profile.linkedin_link }}">{{ user.profile.linkedin_link }}</a></div>
+        {% endif %}
+        {% if user.profile.telegram_link %}
+          <div>Telegram: {{ user.profile.telegram_link }}</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  {% if user.profile and user.profile.bio %}
+  <div class="section">
+    <div class="section-title">О себе</div>
+    <p class="bio-text">{{ user.profile.bio }}</p>
+  </div>
+  {% endif %}
+
+  {% if tech_stack %}
+  <div class="section">
+    <div class="section-title">Технический стек</div>
+    <div class="tags">
+      {% for tag in tech_stack %}
+        <span class="tag">{{ tag }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if user.profile and user.profile.video_url %}
+  <div class="section">
+    <div class="section-title">Портфолио / Видео</div>
+    <p><a href="{{ user.profile.video_url }}">{{ user.profile.video_url }}</a></p>
+  </div>
+  {% endif %}
+
+  <div class="footer-note">
+    Сгенерировано SU Spotlight — Salymbekov University Anti-College · su-spotlight.edu.kg
+  </div>
+
+  <script>window.onload = () => window.print();</script>
+</body>
+</html>

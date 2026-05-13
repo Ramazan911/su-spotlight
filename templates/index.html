@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+
+<!-- ═══ ТИКЕР ДОСТИЖЕНИЙ ══════════════════════════════════════════════════ -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    {% for a in achievements %}
+      <span class="ticker-item">{{ a.emoji }} {{ a.title }}</span>
+    {% endfor %}
+    {# Дублируем для бесшовной прокрутки #}
+    {% for a in achievements %}
+      <span class="ticker-item">{{ a.emoji }} {{ a.title }}</span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ═══ HERO ══════════════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-content">
+    <p class="hero-label">◈ Salymbekov University · Anti-College</p>
+    <h1 class="hero-title">
+      Найди своих<br>
+      <span class="neon-text">лучших студентов</span>
+    </h1>
+    <p class="hero-sub">
+      Живые портфолио, AI-матчмейкинг и аналитика — всё в одном месте.
+    </p>
+    <div class="hero-actions">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="btn-neon">Мой кабинет →</a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn-neon">Создать профиль →</a>
+        <a href="{{ url_for('auth.login') }}" class="btn-ghost">Войти</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SPOTLIGHT СТУДЕНТ НЕДЕЛИ ═══════════════════════════════════════════ -->
+{% if spotlight %}
+<section class="section">
+  <h2 class="section-title">⚡ Spotlight — Студент Недели</h2>
+  <div class="spotlight-card">
+    <div class="spotlight-glow"></div>
+    <div class="spotlight-avatar">
+      {{ spotlight.username[0].upper() }}
+    </div>
+    <div class="spotlight-info">
+      <div class="spotlight-badge">★ Топ профиль</div>
+      <h2>{{ spotlight.username }}</h2>
+      <p class="spotlight-group">{{ spotlight.group_name }}</p>
+      {% if spotlight.profile and spotlight.profile.headline %}
+        <p class="spotlight-headline">{{ spotlight.profile.headline }}</p>
+      {% endif %}
+      {% if spotlight.profile %}
+        {% set stack = spotlight.profile.get_tech_stack() %}
+        <div class="tag-list">
+          {% for tag in stack[:5] %}
+            <span class="tag">{{ tag }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <a href="{{ url_for('profile', username=spotlight.username) }}" class="btn-neon" style="margin-top:1rem">
+        Открыть профиль →
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══ СЕТКА СТУДЕНТОВ ════════════════════════════════════════════════════ -->
+<section class="section">
+  <h2 class="section-title">🎓 Все студенты</h2>
+  {% if students %}
+    <div class="student-grid">
+      {% for student in students %}
+        <a href="{{ url_for('profile', username=student.username) }}" class="student-card">
+          <div class="student-avatar">{{ student.username[0].upper() }}</div>
+          <div class="student-info">
+            <h3>{{ student.username }}</h3>
+            <span class="student-group">{{ student.group_name }}</span>
+            {% if student.profile and student.profile.headline %}
+              <p class="student-headline">{{ student.profile.headline }}</p>
+            {% endif %}
+            {% if student.profile %}
+              {% set stack = student.profile.get_tech_stack() %}
+              <div class="tag-list">
+                {% for tag in stack[:3] %}
+                  <span class="tag tag-sm">{{ tag }}</span>
+                {% endfor %}
+              </div>
+            {% endif %}
+            {% if student.analytics %}
+              <p class="student-views">👁 {{ student.analytics.views }} просмотров</p>
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Пока нет студентов. <a href="{{ url_for('auth.register') }}">Будь первым!</a></p>
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}

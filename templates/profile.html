@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+
+  <!-- ═══ ШАПКА ПРОФИЛЯ ════════════════════════════════════════════════════ -->
+  <div class="profile-header glass">
+    <div class="profile-avatar-xl">{{ user.username[0].upper() }}</div>
+    <div class="profile-meta">
+      <h1 class="profile-name">{{ user.username }}</h1>
+      <span class="profile-group-badge">{{ user.group_name }}</span>
+      {% if user.profile and user.profile.headline %}
+        <p class="profile-headline">{{ user.profile.headline }}</p>
+      {% endif %}
+
+      <!-- Социальные ссылки -->
+      <div class="social-links">
+        {% if user.profile %}
+          {% if user.profile.github_link %}
+            <a href="{{ user.profile.github_link }}" target="_blank" class="social-link social-github">GitHub</a>
+          {% endif %}
+          {% if user.profile.linkedin_link %}
+            <a href="{{ user.profile.linkedin_link }}" target="_blank" class="social-link social-linkedin">LinkedIn</a>
+          {% endif %}
+          {% if user.profile.telegram_link %}
+            <a href="https://t.me/{{ user.profile.telegram_link.lstrip('@') }}" target="_blank" class="social-link social-tg">Telegram</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Portfolio Strength -->
+    <div class="strength-badge">
+      <div class="strength-circle" style="--pct: {{ strength }}">
+        <span>{{ strength }}%</span>
+      </div>
+      <p>Сила портфолио</p>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+
+    <!-- ═══ ЛЕВАЯ КОЛОНКА ════════════════════════════════════════════════ -->
+    <div class="profile-left">
+
+      <!-- О себе -->
+      {% if user.profile and user.profile.bio %}
+      <div class="card glass">
+        <h3 class="card-title">О себе</h3>
+        <p>{{ user.profile.bio }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Стек технологий -->
+      {% if tech_stack %}
+      <div class="card glass">
+        <h3 class="card-title">⚙ Стек технологий</h3>
+        <div class="tag-list tag-list-lg">
+          {% for tag in tech_stack %}
+            <span class="tag tag-glow">{{ tag }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Видео -->
+      {% if user.profile and user.profile.video_url %}
+      <div class="card glass">
+        <h3 class="card-title">🎥 Видео / Демо</h3>
+        <div class="video-embed">
+          {% set vid = user.profile.video_url %}
+          {% if 'youtube.com' in vid or 'youtu.be' in vid %}
+            {% set vid_id = vid.split('v=')[-1].split('&')[0] if 'v=' in vid else vid.split('/')[-1] %}
+            <iframe src="https://www.youtube.com/embed/{{ vid_id }}" frameborder="0" allowfullscreen></iframe>
+          {% else %}
+            <a href="{{ vid }}" target="_blank" class="btn-ghost">Смотреть видео →</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+    <!-- ═══ ПРАВАЯ КОЛОНКА ════════════════════════════════════════════════ -->
+    <div class="profile-right">
+
+      <!-- QR-код -->
+      {% if qr_data %}
+      <div class="card glass text-center">
+        <h3 class="card-title">📱 QR-Визитка</h3>
+        <img src="{{ qr_data }}" alt="QR-код профиля" class="qr-image"/>
+        <p class="qr-hint">Отсканируй — открой профиль</p>
+      </div>
+      {% endif %}
+
+      <!-- Экспорт резюме -->
+      <div class="card glass text-center">
+        <h3 class="card-title">📄 Резюме</h3>
+        <a href="{{ url_for('export_resume', username=user.username) }}" target="_blank" class="btn-ghost btn-full">
+          Скачать / Распечатать PDF
+        </a>
+      </div>
+
+      <!-- Рекомендованные партнёры -->
+      {% if partners %}
+      <div class="card glass">
+        <h3 class="card-title">🤝 Рекомендованные партнёры</h3>
+        <div class="partners-list">
+          {% for p in partners %}
+          <a href="{{ url_for('profile', username=p.username) }}" class="partner-item">
+            <div class="partner-avatar">{{ p.username[0].upper() }}</div>
+            <div>
+              <strong>{{ p.username }}</strong>
+              <span class="partner-group">{{ p.group_name }}</span>
+              {% if p.profile %}
+                <div class="tag-list">
+                  {% for t in p.profile.get_tech_stack()[:2] %}
+                    <span class="tag tag-sm">{{ t }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}
